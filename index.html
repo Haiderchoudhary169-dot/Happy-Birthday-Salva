@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+/* EXTREME MOBILE OPTIMIZATION */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Playfair Display', serif;
+  background: #4b0f1c;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Paper texture - DISABLED FOR MOBILE SPEED */
+/* body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+  opacity: 0.18;
+  z-index: 0;
+} */
+
+/* SUPER FAST loading screen */
+#loading {
+  position: fixed;
+  inset: 0;
+  background: #4b0f1c;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+#loading.hidden {
+  display: none;
+}
+
+#loadingText {
+  color: #e6c77b;
+  margin-top: 15px;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+/* Start screen */
+#startScreen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 90;
+  background: #4b0f1c;
+}
+
+#startScreen.hidden {
+  display: none;
+}
+
+.tapHint {
+  color: #b38e5a;
+  font-size: 0.9rem;
+  margin-top: 2rem;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* Sections - SIMPLIFIED */
+.section {
+  position: absolute;
+  inset: 0;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  z-index: 2;
+}
+
+.section.active {
+  display: flex;
+}
+
+/* Glow text - OPTIMIZED */
+.glow {
+  color: #e6c77b;
+  text-shadow: 0 0 10px rgba(230,199,123,0.5);
+}
+
+/* Media - MOBILE OPTIMIZED */
+video, img {
+  max-width: 95%;
+  max-height: 70vh;
+  border-radius: 10px;
+}
+
+/* Add blur loading effect for images */
+img.loading {
+  filter: blur(3px);
+  opacity: 0.7;
+}
+
+.caption {
+  margin-top: 10px;
+  color: #e6c77b;
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+/* Dark vignette - SIMPLIFIED */
+#vignette {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    transparent 30%,
+    rgba(0,0,0,0.8) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+#vignette.active {
+  opacity: 1;
+}
+
+/* Fireflies - REDUCED FOR MOBILE */
+.firefly {
+  position: fixed;
+  width: 2px;
+  height: 2px;
+  background: rgba(255,230,150,0.7);
+  border-radius: 50%;
+  animation: float 10s infinite linear;
+  z-index: 1;
+}
+
+@keyframes float {
+  0% { transform: translateY(100vh); }
+  100% { transform: translateY(-100vh); }
+}
+
+/* Fade to black */
+#fade {
+  position: fixed;
+  inset: 0;
+  background: black;
+  opacity: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+#fade.active {
+  opacity: 1;
+}
+
+/* Controls - MOBILE FRIENDLY */
+#controls {
+  position: fixed;
+  bottom: 10px;
+  right: 10px;
+  z-index: 30;
+  opacity: 0.7;
+}
+
+.controlBtn {
+  background: rgba(230, 199, 123, 0.3);
+  border: 1px solid rgba(230, 199, 123, 0.4);
+  color: #e6c77b;
+  padding: 6px 12px;
+  margin: 3px;
+  border-radius: 15px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.7rem;
+  backdrop-filter: blur(3px);
+}
+
+/* End screen */
+#endScreen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.9);
+}
+
+#endScreen.active {
+  display: flex;
+}
+
+/* Volume control - HIDDEN ON MOBILE BY DEFAULT */
+#volumeControl {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 30;
+  display: none;
+}
+
+#volumeSlider {
+  width: 60px;
+  height: 3px;
+  background: rgba(230, 199, 123, 0.3);
+  border-radius: 2px;
+}
+
+#volumeSlider::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e6c77b;
+}
+
+/* Tap zone */
+#tapZone {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+/* Quick loader animation - SIMPLIFIED */
+.loader-dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.loader-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e6c77b;
+  opacity: 0.3;
+  animation: dotPulse 1s infinite ease-in-out;
+}
+
+.loader-dot:nth-child(2) { animation-delay: 0.2s; }
+.loader-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+/* Voice indicator - HIDDEN */
+#voiceIndicator {
+  display: none;
+}
+
+/* Mobile-specific optimizations */
+@media (max-width: 768px) {
+  .section {
+    padding: 15px;
+  }
+  
+  .glow {
+    font-size: 1.1rem;
+  }
+  
+  /* Reduce fireflies on mobile */
+  .firefly {
+    display: none; /* Disable completely for speed */
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- QUICK loading screen - shows for MAX 0.5 seconds -->
+<div id="loading">
+  <h2 class="glow">For You.</h2>
+  <div class="loader-dots">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+  <div id="loadingText">Ready...</div>
+</div>
+
+<!-- Start screen -->
+<div id="startScreen" class="hidden">
+  <h1 class="glow">For You.</h1>
+  <p class="tapHint">(Tap to begin)</p>
+</div>
+
+<!-- Voice indicator -->
+<div id="voiceIndicator"></div>
+
+<!-- AUDIO -->
+<audio id="bgMusic" src="K.mp3" loop preload="none"></audio>
+<audio id="voice" src="voice.mp3" preload="none"></audio>
+
+<!-- Volume control (hidden on mobile) -->
+<div id="volumeControl">
+  <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.25">
+</div>
+
+<div id="vignette"></div>
+<div id="tapZone"></div>
+
+<!-- Fireflies - REDUCED COUNT -->
+<script>
+/* Fireflies - MINIMAL for mobile speed */
+const fireflyCount = 3; // Only 3 fireflies for mobile
+
+for (let i = 0; i < fireflyCount; i++) {
+  const f = document.createElement("div");
+  f.className = "firefly";
+  f.style.left = Math.random() * 100 + "vw";
+  f.style.animationDelay = Math.random() * 5 + "s";
+  document.body.appendChild(f);
+}
+</script>
+
+<!-- SLIDES -->
+
+<section class="section active">
+  <h1 class="glow">For You.</h1>
+</section>
+
+<section class="section">
+  <video src="story.mp4" controls playsinline preload="none"></video>
+</section>
+
+<!-- LETTER -->
+<section class="section letter"><p class="glow">Dear Salva,</p></section>
+
+<section class="section letter">
+  <p class="glow">
+    It's been almost 3 months since we began our journey together.<br>
+    And boy, I'm having the time of my life.
+  </p>
+</section>
+
+<section class="section letter">
+  <p class="glow">
+    I see you, being. I see you doing things.<br>
+    I see how you feel at times.
+  </p>
+</section>
+
+<section class="section letter">
+  <p class="glow">
+    How you want to be held.<br>
+    How resilient you are.
+  </p>
+</section>
+
+<section class="section letter">
+  <p class="glow">
+    Standing despite all the hardships<br>
+    you have been through.
+  </p>
+</section>
+
+<section class="section letter">
+  <p class="glow">
+    I admire your soul. The shape of it.<br>
+    Your thoughts. Your unspent feelings.
+  </p>
+</section>
+
+<section class="section letter">
+  <p class="glow">
+    Everyone became invisible<br>
+    the moment my eyes embraced you.
+  </p>
+</section>
+
+<section class="section letter"><p class="glow">Today, I thank you for being.</p></section>
+
+<section class="section letter">
+  <p class="glow">
+    I am most proud of you.<br>
+    And I will always be.
+  </p>
+</section>
+
+<section class="section letter">
+  <p class="glow">
+    Happy Birthday, my beloved.<br><br>
+    May God bless you.
+  </p>
+</section>
+
+<!-- SLIDESHOW -->
+<section class="section slideshow">
+  <div>
+    <img id="slideImg" src="img1.jpg" class="loading">
+    <div class="caption" id="slideCap">Your eyes. Calm storms.</div>
+  </div>
+</section>
+
+<!-- End screen -->
+<div id="endScreen">
+  <p class="glow" style="margin-bottom: 20px;">Thank you for watching.</p>
+  <button id="restartBtn" class="controlBtn">Watch Again</button>
+  <button id="saveBtn" class="controlBtn">Save Memories</button>
+</div>
+
+<!-- Fade to black -->
+<div id="fade"></div>
+
+<!-- Controls -->
+<div id="controls" class="hidden">
+  <button id="backBtn" class="controlBtn">← Back</button>
+  <button id="replayBtn" class="controlBtn">↺ Replay</button>
+</div>
+
+<script>
+// EXTREME MOBILE OPTIMIZATION
+// ============================
+
+// DOM elements
+const sections = document.querySelectorAll(".section");
+const tapZone = document.getElementById("tapZone");
+const music = document.getElementById("bgMusic");
+const voice = document.getElementById("voice");
+const vignette = document.getElementById("vignette");
+const fade = document.getElementById("fade");
+const loading = document.getElementById("loading");
+const startScreen = document.getElementById("startScreen");
+const endScreen = document.getElementById("endScreen");
+const restartBtn = document.getElementById("restartBtn");
+const saveBtn = document.getElementById("saveBtn");
+const backBtn = document.getElementById("backBtn");
+const replayBtn = document.getElementById("replayBtn");
+const volumeSlider = document.getElementById("volumeSlider");
+const volumeControl = document.getElementById("volumeControl");
+const controls = document.getElementById("controls");
+
+let index = 0;
+let musicStarted = false;
+let slideshowRunning = false;
+let originalMusicVolume = 0.25;
+
+// Slideshow data
+const imgs = ["img1.jpg", "img2.jpg", "img3.jpg"];
+const caps = [
+  "Your eyes. Calm storms.",
+  "That smile I wait for.",
+  "Your awkward faces I love."
+];
+
+// SUPER FAST INITIALIZATION - NO PRELOADING
+function mobileInitialize() {
+  // Hide loading screen IMMEDIATELY (max 300ms)
+  setTimeout(() => {
+    loading.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+    
+    // Show controls only if needed (hide on mobile for cleaner look)
+    if (window.innerWidth > 768) {
+      controls.classList.remove('hidden');
+      volumeControl.classList.remove('hidden');
+    }
+  }, 300);
+}
+
+// Volume functions
+function fadeMusicForVoice() {
+  originalMusicVolume = music.volume;
+  music.volume = 0.03; // Barely audible
+}
+
+function restoreMusicVolume() {
+  music.volume = originalMusicVolume;
+}
+
+// Initialize volumes
+music.volume = 0.25;
+voice.volume = 0.7;
+
+// Volume control (desktop only)
+if (volumeSlider) {
+  volumeSlider.addEventListener('input', (e) => {
+    const volume = parseFloat(e.target.value);
+    music.volume = volume;
+    voice.volume = Math.min(volume + 0.3, 1);
+  });
+}
+
+// TAP HANDLER - OPTIMIZED
+tapZone.addEventListener("click", function handleTap() {
+  // First tap - start music
+  if (!musicStarted) {
+    startScreen.classList.add('hidden');
+    
+    // Simple music play - no fancy error handling for speed
+    music.volume = 0.25;
+    originalMusicVolume = 0.25;
+    
+    const playPromise = music.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(e => {
+        // If autoplay fails, user will tap music icon
+        console.log("Music autoplay blocked");
+      });
+    }
+    musicStarted = true;
+    
+    // Show controls after music starts
+    controls.classList.remove('hidden');
+    if (window.innerWidth > 768) {
+      volumeControl.classList.remove('hidden');
+    }
+    
+    return; // Don't advance on first tap
+  }
+
+  // Block during slideshow
+  if (slideshowRunning) return;
+
+  // Advance to next section
+  if (index < sections.length - 1) {
+    sections[index].classList.remove("active");
+    index++;
+    sections[index].classList.add("active");
+
+    // Simple vignette for letters
+    vignette.classList.toggle("active", sections[index].classList.contains("letter"));
+
+    // Start slideshow if needed
+    if (sections[index].classList.contains("slideshow")) {
+      runSlideshow();
+    }
+
+  } else {
+    // END SEQUENCE - Optimized
+    fade.classList.add("active");
+    controls.classList.add('hidden');
+    if (window.innerWidth > 768) {
+      volumeControl.classList.add('hidden');
+    }
+    
+    setTimeout(() => {
+      fadeMusicForVoice();
+      voice.currentTime = 0;
+      
+      const voicePromise = voice.play();
+      if (voicePromise !== undefined) {
+        voicePromise
+          .then(() => {
+            voice.onended = () => {
+              endScreen.classList.add("active");
+              restoreMusicVolume();
+              controls.classList.remove('hidden');
+              if (window.innerWidth > 768) {
+                volumeControl.classList.remove('hidden');
+              }
+            };
+          })
+          .catch(e => {
+            // Voice failed, show end screen anyway
+            setTimeout(() => {
+              endScreen.classList.add("active");
+              restoreMusicVolume();
+              controls.classList.remove('hidden');
+              if (window.innerWidth > 768) {
+                volumeControl.classList.remove('hidden');
+              }
+            }, 1000);
+          });
+      }
+    }, 1500);
+  }
+});
+
+// Back button
+backBtn.addEventListener('click', () => {
+  if (index > 0 && !slideshowRunning) {
+    sections[index].classList.remove("active");
+    index--;
+    sections[index].classList.add("active");
+    vignette.classList.toggle("active", sections[index].classList.contains("letter"));
+    
+    if (sections[index].classList.contains("slideshow")) {
+      runSlideshow();
+    }
+  }
+});
+
+// Replay voice
+replayBtn.addEventListener('click', () => {
+  if (endScreen.classList.contains('active')) {
+    endScreen.classList.remove('active');
+  }
+  
+  fadeMusicForVoice();
+  voice.currentTime = 0;
+  voice.play().catch(e => console.log("Replay failed"));
+  
+  voice.onended = () => {
+    endScreen.classList.add("active");
+    restoreMusicVolume();
+  };
+});
+
+// Restart button
+restartBtn.addEventListener('click', () => {
+  voice.pause();
+  restoreMusicVolume();
+  endScreen.classList.remove("active");
+  fade.classList.remove("active");
+  
+  sections[index].classList.remove("active");
+  index = 0;
+  sections[index].classList.add("active");
+  vignette.classList.remove("active");
+  
+  slideshowRunning = false;
+  
+  setTimeout(() => {
+    startScreen.classList.remove('hidden');
+  }, 300);
+});
+
+// Save button
+saveBtn.addEventListener('click', () => {
+  const letterText = Array.from(document.querySelectorAll('.letter .glow'))
+    .map(p => p.textContent)
+    .join('\n\n');
+  
+  const blob = new Blob([letterText], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'To_Salva.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+// SIMPLE slideshow
+function runSlideshow() {
+  slideshowRunning = true;
+  let i = 0;
+  const img = document.getElementById("slideImg");
+  const cap = document.getElementById("slideCap");
+  
+  img.classList.remove('loading');
+  img.onerror = function() {
+    img.classList.remove('loading');
+    cap.innerText = caps[i] || "A beautiful memory";
+  };
+
+  const interval = setInterval(() => {
+    i++;
+    if (i >= imgs.length) {
+      clearInterval(interval);
+      slideshowRunning = false;
+      return;
+    }
+    
+    img.classList.add('loading');
+    img.src = imgs[i];
+    cap.innerText = caps[i];
+    
+    img.onload = () => {
+      img.classList.remove('loading');
+    };
+  }, 4000); // Slightly longer on mobile
+}
+
+// Touch gestures
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+});
+
+document.addEventListener('touchend', (e) => {
+  const touchEndX = e.changedTouches[0].screenX;
+  const diff = touchStartX - touchEndX;
+  
+  if (Math.abs(diff) > 30) { // Smaller threshold for mobile
+    if (diff > 0) {
+      tapZone.click();
+    } else {
+      backBtn.click();
+    }
+  }
+});
+
+// START IMMEDIATELY - NO WAITING
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', mobileInitialize);
+} else {
+  mobileInitialize();
+}
+</script>
+
+</body>
+</html>
